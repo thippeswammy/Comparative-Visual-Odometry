@@ -1,32 +1,24 @@
-/working/vo_mono_camera(Taeyoung96)/MapIntegration/DashCameraImg/
-/working/vo_mono_camera(Taeyoung96)/MapIntegration/ZedCameraImg/
+# IDE & Editor
+.idea/
+.vscode/
 
-.vscode
-*.pyc
+# Python
+__pycache__/
+*.py[cod]
+/.venv/
+venv/
+
+# Datasets & Media
+/data/
 videos/
 *.ply
-/.venv
-/data/
-/notUsefull/
-StoringResults/*.png
-StoringResults/*.html
-working/kitti-odom-eval/result
-working/kitti-odom-eval/plots
-working/kitti-odom-eval/.*png
-working/kitti-odom-eval/.*html
-/notUsefull/DeepMatchVO/checkpoints/depth_model/model-250000.data-00000-of-00001
-/notUsefull/DeepMatchVO/ckpt/model-250000.data-00000-of-00001
-/notUsefull/DeepMatchVO/checkpoints/depth_model/model-250000.index
-/notUsefull/DeepMatchVO/ckpt/model-250000.index
-/notUsefull/DeepMatchVO/checkpoints/depth_model/model-250000.meta
-/notUsefull/DeepMatchVO/ckpt/model-250000.meta
-/notUsefull/DeepMatchVO/checkpoints/depth_model/model-258000.data-00000-of-00001
-/notUsefull/DeepMatchVO/ckpt/model-258000.data-00000-of-00001
-/notUsefull/DeepMatchVO/checkpoints/depth_model/model-258000.index
-/notUsefull/DeepMatchVO/ckpt/model-258000.index
-/notUsefull/DeepMatchVO/checkpoints/depth_model/model-258000.meta
-/notUsefull/DeepMatchVO/ckpt/model-258000.meta
-/NotWorking/VOLDOR/demo/opencv_world4110.dll
-/NotWorking/VOLDOR/demo/ORBvoc.bin
-/working/kitti-odom-eval/vo_data/*/*.html
-/working/kitti-odom-eval/vo_data/*/*.png
+/vo_mono_camera(Taeyoung96)/MapIntegration/DashCameraImg/
+/vo_mono_camera(Taeyoung96)/MapIntegration/ZedCameraImg/
+
+# Evaluation outputs
+kitti-odom-eval/result/
+kitti-odom-eval/plots/
+kitti-odom-eval/*.png
+kitti-odom-eval/*.html
+/kitti-odom-eval/vo_data/*/*.html
+/kitti-odom-eval/vo_data/*/*.png
