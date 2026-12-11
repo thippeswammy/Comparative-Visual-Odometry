@@ -1,14 +1,17 @@
 # Comparative Visual Odometry
 
 [![IEEE Xplore](https://img.shields.io/badge/IEEE%20Xplore-11766505-00629B?logo=ieee&logoColor=white)](https://ieeexplore.ieee.org/abstract/document/11766505/)
+[![Dataset GitHub](https://img.shields.io/badge/Dataset-GITAM--Campus--AV-181717?logo=github)](https://github.com/GITAM-MURTI-SDVLab/GITAM-Campus-AV)
+[![Hugging Face](https://img.shields.io/badge/Hugging_Face-SDVLab%2FGITAM--Campus--AV-FFD21E?logo=huggingface&logoColor=black)](https://huggingface.co/datasets/SDVLab/GITAM-Campus-AV)
+[![Lab Org](https://img.shields.io/badge/Org-GITAM--MURTI--SDVLab-007367?logo=github)](https://github.com/GITAM-MURTI-SDVLab)
 [![Platform](https://img.shields.io/badge/Platform-NVIDIA%20Jetson%20Xavier%20NX-76B900?logo=nvidia&logoColor=white)](#hardware-platform--custom-gitam-dataset)
-[![Datasets](https://img.shields.io/badge/Datasets-KITTI%20%7C%20Custom%20GITAM-blue)](#hardware-platform--custom-gitam-dataset)
 
 Official companion codebase and evaluation framework for our IEEE paper:
 
 > **Vision-Based Odometry: Comparative Analysis on Standard and Custom Datasets for Resource-Limited Vehicle Platforms**  
-> **Authors:** N Sai Pranay Kumar (*Virya Autonomous Technologies*), Thippeswamy K S (*GITAM University*), Dr. Prithvi Sekhar Pagala (*GITAM University*)  
-> **Paper:** [IEEE Xplore — Document 11766505](https://ieeexplore.ieee.org/abstract/document/11766505/)
+> **Authors:** N Sai Pranay Kumar (*Virya Autonomous Technologies*, `sainagella2811@gmail.com`), [Thippeswamy K S](https://github.com/thippeswammy) (*GITAM University*, `tshivare@gitam.in`), Dr. Prithvi Sekhar Pagala (*GITAM University*, `prithvisekhar@gmail.com`)  
+> **Paper:** [IEEE Xplore — Document 11766505](https://ieeexplore.ieee.org/abstract/document/11766505/)  
+> **Dataset:** [GITAM-Campus-AV (GitHub)](https://github.com/GITAM-MURTI-SDVLab/GITAM-Campus-AV) · [SDVLab/GITAM-Campus-AV (Hugging Face)](https://huggingface.co/datasets/SDVLab/GITAM-Campus-AV) · [GITAM-MURTI-SDVLab Organization](https://github.com/GITAM-MURTI-SDVLab)
 
 ---
 
@@ -53,8 +56,13 @@ All algorithms were profiled on an autonomous buggy developed at **GITAM Univers
 | **GNSS** | CUAV C-RTK 2HP (Dual-Antenna) | Centimeter-level RTK position (converted to UTM) + full attitude (yaw/pitch/roll) for **ground truth** |
 
 ### Dataset Sequences
-- **Seq-G00 (Easy):** Single-loop trajectory (~430.5 m, 3,447 frames) with varying path widths and non-uniform feature density.
-- **Seq-G01 (Hard):** Multi-loop intersecting trajectory (~773.9 m, 5,519 frames) featuring long straight stretches, sharp turns, vegetation occlusion, and near-featureless pavement.
+The full **Custom GITAM Dataset** (including extracted RGB/depth/LiDAR/GNSS folders, ROS 2 MCAP bags, C11 explorer API, and Python SDK) is publicly released at:
+- **GitHub Repository:** [GITAM-MURTI-SDVLab/GITAM-Campus-AV](https://github.com/GITAM-MURTI-SDVLab/GITAM-Campus-AV)
+- **Hugging Face Dataset:** [SDVLab/GITAM-Campus-AV](https://huggingface.co/datasets/SDVLab/GITAM-Campus-AV)
+
+The two odometry sequences evaluated in the paper map to the released drives as follows:
+- **Seq-G00 (Easy)** → `2026_01_14_drive_0001_sb_circles`: Single-loop trajectory (~430.5 m, 3,447 frames) with varying path widths and non-uniform feature density.
+- **Seq-G01 (Hard)** → `2026_01_14_drive_0002_main_gate_loop`: Multi-loop intersecting trajectory (~773.9 m, 5,519 frames) featuring long straight stretches, sharp turns, vegetation occlusion, and near-featureless pavement.
 
 <table>
   <tr>
@@ -232,6 +240,26 @@ Each script automatically launches `utils/monitor.py` in a background subprocess
 cd kitti-odom-eval
 python3 eval_odom.py --result ./vo_data/<method_folder> --align 7dof
 ```
+
+---
+
+## Related Repositories & Contact
+
+### Dataset & Lab Organization
+- **Custom GITAM Dataset (Code, SDK & Tools):** [GITAM-MURTI-SDVLab/GITAM-Campus-AV](https://github.com/GITAM-MURTI-SDVLab/GITAM-Campus-AV)
+- **Custom GITAM Dataset (Data Downloads):** [SDVLab/GITAM-Campus-AV on Hugging Face](https://huggingface.co/datasets/SDVLab/GITAM-Campus-AV)
+- **Research Lab Organization:** [GITAM-MURTI-SDVLab](https://github.com/GITAM-MURTI-SDVLab) (*GITAM University, Bengaluru — MURTI-SDV Lab*)
+
+### Companion VO / SLAM Repositories
+- **DPVO:** [thippeswammy/DPVO](https://github.com/thippeswammy/DPVO)
+- **ORB-SLAM2 (with Jetson & resource monitoring):** [thippeswammy/ORB_SLAM2](https://github.com/thippeswammy/ORB_SLAM2)
+- **ORB-SLAM3:** [thippeswammy/ORB_SLAM3](https://github.com/thippeswammy/ORB_SLAM3)
+- **KITTI Odometry Evaluation Toolbox:** [GITAM-MURTI-SDVLab/kitti-odom-eval](https://github.com/GITAM-MURTI-SDVLab/kitti-odom-eval) · [thippeswammy/kitti-odom-eval](https://github.com/thippeswammy/kitti-odom-eval)
+
+### Authors & Contact
+- **Thippeswamy K S** — [GitHub (@thippeswammy)](https://github.com/thippeswammy) · `tshivare@gitam.in`
+- **N Sai Pranay Kumar** — *Virya Autonomous Technologies* · `sainagella2811@gmail.com`
+- **Dr. Prithvi Sekhar Pagala** — *GITAM University* · `prithvisekhar@gmail.com`
 
 ---
 
