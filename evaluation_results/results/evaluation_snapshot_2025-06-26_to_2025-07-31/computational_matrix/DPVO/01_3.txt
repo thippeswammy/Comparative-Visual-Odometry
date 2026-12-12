@@ -1,0 +1,15 @@
+Total Time = 882.99 s
+Frames processed = 1101
+FPS = 0.00 fps
+
+[AVERAGE USAGE]
+{'avg_cpu_percent': 23.912609238451925,
+ 'avg_gpu_mem_MB': 0.0,
+ 'avg_gpu_percent': 0.0,
+ 'avg_gpu_power_W': 0.0,
+ 'avg_gpu_temp_C': 0.0,
+ 'avg_ram_MB': 2869.144999414794 ,
+ 'cpu_samples': 801,
+ 'duration_sec': 883.3128621578217,
+ 'gpu_samples': 0
+ }

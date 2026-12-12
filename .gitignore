@@ -22,3 +22,5 @@ kitti-odom-eval/*.png
 kitti-odom-eval/*.html
 /kitti-odom-eval/vo_data/*/*.html
 /kitti-odom-eval/vo_data/*/*.png
+evaluation_results/**/*.html
+evaluation_results/**/*.png

@@ -1,0 +1,11 @@
+Sequence: 	 09_1
+t_rel (%): 	 20.064
+r_rel (deg/100m): 	 0.208
+ATE (m): 	 83.645
+Translational RMSE (m): 	 83.645
+RPE trans (m): 	 0.299
+RPE rot (deg): 	 0.033
+GT Distance (m): 	 1705.051
+Pred Distance (m): 	 1460.077
+Drift (m): 	 110.739
+

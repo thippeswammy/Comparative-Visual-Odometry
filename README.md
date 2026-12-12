@@ -134,6 +134,8 @@ Each VO runner spawns `utils/monitor.py` as an **asynchronous subprocess** attac
 
 <sub>Note: Due to Jetson Xavier NX's unified memory architecture, GPU memory consumed by DPVO and DF-VO is implicitly reflected in the RAM figures.</sub>
 
+> **Raw Evaluation Data:** Full per-run estimated trajectories, per-segment error logs, `result.txt` summaries, and computational profiling matrices (`computational_matrix/`, `eval_matrix/`, `eval_matrix1/`, and `vo_data/`) are archived in [`evaluation_results/`](evaluation_results/README.md).
+
 ---
 
 ## Trajectory Comparison Plots
@@ -197,6 +199,9 @@ Comparative-Visual-Odometry/
 │   ├── architecture/                      # Evaluation & resource monitoring pipeline diagrams
 │   ├── platform/                          # Autonomous buggy photo & GITAM ground truth sketches
 │   └── plots/                             # KITTI (Seq-01/09) & GITAM (Seq-G00/G01) trajectory plots
+├── evaluation_results/                    # Archived raw .txt trajectories, error logs & computational matrices
+│   ├── results/                           # Timestamped evaluation snapshots (Jul 31 & Sep 21, 2025)
+│   └── vo_data/                           # Baseline per-method Seq-09 trajectories & error logs
 ├── visual-odometry(opticalFlow_dense)/    # Classical Feature-Based (ORB) & Optical Flow (GFTT+LK) VO
 │   └── source/
 │       ├── orb_feature_run.py             # ORB Feature-Based VO runner with resource monitoring

@@ -1,0 +1,15 @@
+Total Time = 1959.000 s
+Frames processed = 1101
+FPS = 0.5600 fps
+
+[AVERAGE USAGE]
+{
+ "avg_cpu" : 23.74,
+ "avg_cpu_overall" : 3.96,
+ "avg_gpu" : 87.07,
+ "avg_gpu_mem" : 0,
+ "avg_gpu_power" : 0.0,
+ "avg_gpu_temp" : 58.84,
+ "avg_ram" : 2091.11,
+ "monitor_duration_seconds" : 1958.72
+}
