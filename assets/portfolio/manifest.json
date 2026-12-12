@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 2,
+  "owner": "thippeswammy",
+  "repo": "Comparative-Visual-Odometry",
+  "updatedAt": "2026-12-12T14:45:03Z",
+  "items": [
+    {
+      "type": "image",
+      "repoPath": "assets/platform/autonomous_buggy.jpg",
+      "title": "Autonomous Ground Vehicle Sensor Platform (GITAM Campus)",
+      "width": 4160,
+      "height": 2508
+    },
+    {
+      "type": "image",
+      "repoPath": "assets/architecture/evaluation_pipeline.png",
+      "title": "Monocular VO Evaluation & Trajectory Profiling Pipeline",
+      "width": 601,
+      "height": 871,
+      "fit": "contain"
+    },
+    {
+      "type": "image",
+      "repoPath": "assets/architecture/resource_monitor_pipeline.png",
+      "title": "Asynchronous Jetson Xavier NX Resource Monitoring Architecture",
+      "width": 450,
+      "height": 620,
+      "fit": "contain"
+    },
+    {
+      "type": "image",
+      "repoPath": "assets/platform/gitam_seq_g00_gt.png",
+      "title": "GITAM Campus Dataset Seq-G00 RTK-GNSS Ground Truth",
+      "width": 2970,
+      "height": 1769,
+      "fit": "contain"
+    },
+    {
+      "type": "image",
+      "repoPath": "assets/plots/kitti_09_dpvo.png",
+      "title": "KITTI Seq-09 Benchmark \u2014 DPVO Trajectory vs Ground Truth",
+      "width": 2970,
+      "height": 1769,
+      "fit": "contain"
+    },
+    {
+      "type": "image",
+      "repoPath": "assets/plots/kitti_09_orb_slam_mono.png",
+      "title": "KITTI Seq-09 Benchmark \u2014 Monocular ORB-SLAM Trajectory",
+      "width": 2560,
+      "height": 1525,
+      "fit": "contain"
+    },
+    {
+      "type": "image",
+      "repoPath": "assets/plots/gitam_g00_dpvo.png",
+      "title": "Custom GITAM Seq-G00 \u2014 DPVO Trajectory Evaluation",
+      "width": 2970,
+      "height": 1769,
+      "fit": "contain"
+    },
+    {
+      "type": "image",
+      "repoPath": "assets/plots/gitam_g01_orb_slam_mono.png",
+      "title": "Custom GITAM Seq-G01 (Hard) \u2014 Monocular ORB-SLAM Evaluation",
+      "width": 2970,
+      "height": 1769,
+      "fit": "contain"
+    }
+  ]
+}
