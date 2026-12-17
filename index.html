@@ -307,7 +307,7 @@
             </div>
 
             <div class="is-size-6 publication-venue">
-              <span>IEEE Xplore &middot; Document 11766505</span>
+              <span>2026 IEEE DISCOVER &middot; IEEE Xplore Document 11766505</span>
             </div>
 
             <div class="column has-text-centered">
@@ -386,19 +386,19 @@
           <h2 class="title is-3 section-heading">Overview &amp; Contributions</h2>
           <div class="content has-text-justified">
             <p>
-              Visual Odometry (VO) enables continuous ego-motion estimation in GPS-denied or degraded environments using compact, low-cost cameras. While standard benchmarks such as KITTI capture structured driving, real-world campus deployment on embedded hardware introduces uneven terrain, vegetation occlusion, drastic lighting shifts, low-texture pavement, and dynamic obstacles.
+              <strong>Why Camera-Only Odometry?</strong> Almost every autonomous vehicle or mobile robot already carries an RGB camera—the <strong>cheapest, lightest, and most compact</strong> perceptual sensor available. Rather than adding expensive multi-sensor suites, the core engineering question is: <strong>can a single monocular RGB camera alone</strong> (no depth sensor, no LiDAR) track vehicle motion reliably on low-compute embedded hardware?
             </p>
             <p>
-              In this work, we evaluate <strong>five monocular VO paradigms</strong>—spanning classical geometric, sparse optical flow, deep learning, and map-enabled SLAM baselines—under a unified <strong>7DoF Umeyama similarity alignment</strong> protocol on both the <strong>KITTI Odometry Benchmark</strong> (<code>Seq-01</code> Highway &amp; <code>Seq-09</code> Urban) and our <strong>Custom GITAM Dataset</strong> (<code>Seq-G00</code> Easy &amp; <code>Seq-G01</code> Hard), profiled on an <strong>NVIDIA Jetson Xavier NX</strong>.
+              While standard benchmarks like KITTI capture structured driving, real-world campus deployment introduces narrow paths, speed bumps, vegetation occlusion, lighting shifts, low-texture pavement, and dynamic obstacles. We evaluate <strong>five monocular VO paradigms</strong>—Feature-Based VO, Optical Flow VO, DPVO, DF-VO, and ORB-SLAM (Mono)—using the <strong>same monocular RGB input, same 7DoF Umeyama alignment, and same NVIDIA Jetson Xavier NX hardware</strong>, so every difference reflects the algorithm, not the setup.
             </p>
             <ul>
-              <li><strong>Custom GITAM Dataset:</strong> Campus-scale benchmark with synchronized RGB (<code>640&times;480</code> @ 30 FPS), LiDAR, and dual-antenna RTK-GNSS ground truth.</li>
-              <li><strong>Unified 5-Method Protocol:</strong> Fair comparison of Feature-Based VO, Optical Flow VO, DPVO, DF-VO, and ORB-SLAM (Mono) using 7DoF alignment.</li>
-              <li><strong>Embedded Resource Profiling:</strong> Joint evaluation of trajectory accuracy (ATE, RPE, <em>t<sub>rel</sub></em>, <em>r<sub>rel</sub></em>, Drift) and compute cost (FPS, CPU%, RAM, Mpx/s) on Jetson Xavier NX.</li>
+              <li><strong>Custom GITAM Dataset:</strong> Campus-scale benchmark with synchronized RGB (<code>640&times;480</code> @ 30 FPS), LiDAR, and dual-antenna RTK-GNSS ground truth (&sigma; &approx; 1.1&ndash;1.4 cm).</li>
+              <li><strong>Unified 5-Method Protocol:</strong> Fair head-to-head evaluation under a single 7DoF similarity transform removing monocular scale ambiguity.</li>
+              <li><strong>Embedded Resource Profiling:</strong> Joint accuracy (ATE, RPE, <em>t<sub>rel</sub></em>, <em>r<sub>rel</sub></em>, Drift) and Jetson Xavier NX compute cost (FPS, CPU%, RAM, Mpx/s).</li>
             </ul>
 
             <div class="key-takeaway">
-              <strong>Key Takeaway:</strong> Classical frame-to-frame (<em>F<sub>n-1</sub> &rarr; F<sub>n</sub></em>) pipelines are lightweight (&lt;130 MB RAM, &lt;40% CPU) but suffer sudden, unrecoverable front-end breakdowns in unstructured scenes (65&ndash;66 m ATE on GITAM). Deep learning (DPVO) improves resilience (38.60 m ATE on GITAM; 0.03&deg; RPE<sub>R</sub> on KITTI) at high memory cost (2.79 GB RAM). Map-enabled tracking with loop closure (ORB-SLAM Mono) achieves the only sub-10 m ATE across datasets (7.98 m on GITAM; 17.10 m on KITTI Seq-09)—motivating a shift from frame-to-frame VO to <strong>frame-to-map</strong> tracking over a sliding window of keyframes.
+              <strong>Deployment Takeaway:</strong> Map-based tracking (<strong>ORB-SLAM Mono</strong>) delivers the best accuracy-to-cost balance on the Jetson—achieving the <strong>only sub-10 m ATE</strong> across datasets (<strong>7.98 m</strong> on GITAM, ~1.3% of path; <strong>17.10 m</strong> on KITTI Seq-09, ~1.0%) at 1.3 GB RAM and 3.7 FPS. Classical frame-to-frame (<em>F<sub>n-1</sub> &rarr; F<sub>n</sub></em>) methods stay ultra-lightweight (&lt;130 MB RAM) but <strong>jump rather than drift</strong> when tracking breaks (65&ndash;66 m ATE). Deep learning (<strong>DPVO</strong>) generalizes better (38.60 m ATE; 0.03&deg; KITTI RPE<sub>R</sub>) but consumes <strong>2.65&ndash;2.79 GB RAM</strong> (~1/3 of the Jetson's 8 GB), and no method reaches the 30 FPS camera rate—motivating lightweight <strong>frame-to-map</strong> tracking over a sliding window of keyframes.
             </div>
           </div>
         </div>
@@ -926,37 +926,37 @@
         </div>
       </div>
 
-      <h3 class="title is-5 mt-5 mb-3">Key Findings &amp; Practical Insights</h3>
+      <h3 class="title is-5 mt-5 mb-3">Key Findings &amp; Deployment Insights</h3>
       <div class="columns is-multiline is-variable is-3">
         <div class="column is-6">
           <div class="figure-card" style="justify-content: flex-start;">
-            <p class="mb-1"><strong>1. Why Classical Frame-to-Frame VO Breaks Down</strong></p>
+            <p class="mb-1"><strong>1. Classical Frame-to-Frame: Lightest RAM, Brittle Tracking</strong></p>
             <p class="is-size-7 has-text-grey-dark">
-              Feature-Based VO (103.86 m KITTI / 66.20 m GITAM ATE) and Optical Flow VO (104.02 m / 65.77 m) are the lightest on compute (&lt;130 MB RAM, &lt;40% CPU), but strict <em>F<sub>n-1</sub> &rarr; F<sub>n</sub></em> tracking suffers sudden, unrecoverable front-end jumps under motion blur, drastic lighting, or textureless pavement.
+              Feature-Based VO (103.86 m KITTI / 66.20 m GITAM ATE) and Optical Flow VO (104.02 m / 65.77 m) need &lt;130 MB RAM and &lt;40% CPU, but paths <strong>jump rather than drift</strong> whenever frame-to-frame (<em>F<sub>n-1</sub> &rarr; F<sub>n</sub></em>) matching breaks on blur, lighting shifts, or bare pavement.
             </p>
           </div>
         </div>
         <div class="column is-6">
           <div class="figure-card" style="justify-content: flex-start;">
-            <p class="mb-1"><strong>2. Map-Enabled SLAM vs. Open-Loop VO</strong></p>
+            <p class="mb-1"><strong>2. Map-Based SLAM: Best Accuracy-to-Cost Balance</strong></p>
             <p class="is-size-7 has-text-grey-dark">
-              ORB-SLAM (Mono) achieved the lowest ATE (17.10 m on KITTI Seq-09, ~1.0% of path; 7.98 m on GITAM, ~1.3% of path)—the only sub-10 m result—because local map tracking and loop closure prevent front-end collapse, though it failed to initialize on feature-sparse KITTI Seq-01.
+              ORB-SLAM (Mono) achieved the <strong>only sub-10 m ATE</strong> (7.98 m on GITAM, ~1.3% of path; 17.10 m on KITTI Seq-09, ~1.0%) at 1.3 GB RAM and 3.7 FPS—proving local map tracking + loop closure prevents collapse, though it failed to initialize on feature-sparse KITTI Seq-01.
             </p>
           </div>
         </div>
         <div class="column is-6">
           <div class="figure-card" style="justify-content: flex-start;">
-            <p class="mb-1"><strong>3. Deep Learning Generalization &amp; Memory Cost</strong></p>
+            <p class="mb-1"><strong>3. Deep Learning VO: Memory-Heavy on Embedded Hardware</strong></p>
             <p class="is-size-7 has-text-grey-dark">
-              DPVO generalized across both datasets (38.60 m GITAM ATE, ~6.4% of path; best rotational tracking 0.03&deg; RPE<sub>R</sub> on KITTI) at 2.65&ndash;2.79 GB RAM. DF-VO struggled on KITTI (188.97 m ATE, 75% CPU) and lost tracking early on both GITAM sequences.
+              DPVO generalizes across datasets (38.60 m GITAM ATE; best 0.03&deg; KITTI RPE<sub>R</sub>) but uses 2.65&ndash;2.79 GB RAM (~1/3 of the Jetson's 8 GB) at 1.3&ndash;1.8 FPS. DF-VO lost tracking early on both GITAM sequences (188.97 m ATE, 75% CPU on KITTI).
             </p>
           </div>
         </div>
         <div class="column is-6">
           <div class="figure-card" style="justify-content: flex-start;">
-            <p class="mb-1"><strong>4. Resolution-Normalized Throughput (Mpx/s)</strong></p>
+            <p class="mb-1"><strong>4. Real-Time Gap &amp; Resolution-Normalized Throughput</strong></p>
             <p class="is-size-7 has-text-grey-dark">
-              Normalizing FPS by image resolution shows DPVO's cost is constant across datasets (0.57 Mpx/s), while classical methods remain ~0.89&ndash;1.12 Mpx/s—confirming that higher raw FPS on GITAM reflects smaller 640&times;480 frames rather than faster per-pixel compute.
+              No method reaches the 30 FPS camera rate on Jetson Xavier NX. Normalizing by resolution confirms DPVO's cost is constant (0.57 Mpx/s), while classical methods stay ~0.89&ndash;1.12 Mpx/s—higher raw FPS on GITAM reflects smaller 640&times;480 frames, not faster per-pixel compute.
             </p>
           </div>
         </div>
