@@ -363,17 +363,22 @@
     <div class="container is-max-desktop">
       <div class="columns is-centered has-text-centered">
         <div class="column is-four-fifths">
-          <h2 class="title is-3 section-heading">Overview</h2>
+          <h2 class="title is-3 section-heading">Overview &amp; Contributions</h2>
           <div class="content has-text-justified">
             <p>
-              Visual Odometry (VO) enables continuous ego-motion estimation in GPS-denied or degraded environments using low-cost, compact camera sensors. While standard benchmarks such as KITTI provide structured, predictable driving conditions, real-world autonomous deployment on resource-constrained embedded hardware introduces uneven terrain, vegetation occlusion, variable lighting, low-texture pavement, and dynamic obstacles.
+              Visual Odometry (VO) enables continuous ego-motion estimation in GPS-denied or degraded environments using compact, low-cost cameras. While standard benchmarks such as KITTI capture structured driving, real-world campus deployment on embedded hardware introduces uneven terrain, vegetation occlusion, drastic lighting shifts, low-texture pavement, and dynamic obstacles.
             </p>
             <p>
-              We present a <strong>unified comparative benchmark</strong> of <strong>five monocular VO paradigms</strong>—spanning classical feature-based, sparse optical flow, deep learning-based, and map-enabled SLAM baselines—evaluated under a common <strong>7DoF Umeyama similarity alignment</strong> protocol on both the <strong>KITTI Odometry Benchmark</strong> (<code>Seq-01</code> Highway &amp; <code>Seq-09</code> Urban) and our <strong>Custom GITAM-Campus-AV Dataset</strong> (<code>Seq-G00</code> Easy &amp; <code>Seq-G01</code> Hard).
+              In this work, we evaluate <strong>five monocular VO paradigms</strong>—spanning classical geometric, sparse optical flow, deep learning, and map-enabled SLAM baselines—under a unified <strong>7DoF Umeyama similarity alignment</strong> protocol on both the <strong>KITTI Odometry Benchmark</strong> (<code>Seq-01</code> Highway &amp; <code>Seq-09</code> Urban) and our <strong>Custom GITAM Dataset</strong> (<code>Seq-G00</code> Easy &amp; <code>Seq-G01</code> Hard), profiled on an <strong>NVIDIA Jetson Xavier NX</strong>.
             </p>
+            <ul>
+              <li><strong>Custom GITAM Dataset:</strong> Campus-scale benchmark with synchronized RGB (<code>640&times;480</code> @ 30 FPS), LiDAR, and dual-antenna RTK-GNSS ground truth.</li>
+              <li><strong>Unified 5-Method Protocol:</strong> Fair comparison of Feature-Based VO, Optical Flow VO, DPVO, DF-VO, and ORB-SLAM (Mono) using 7DoF alignment.</li>
+              <li><strong>Embedded Resource Profiling:</strong> Joint evaluation of trajectory accuracy (ATE, RPE, <em>t<sub>rel</sub></em>, <em>r<sub>rel</sub></em>, Drift) and compute cost (FPS, CPU%, RAM, Mpx/s) on Jetson Xavier NX.</li>
+            </ul>
 
             <div class="key-takeaway">
-              <strong>Key Takeaway:</strong> Classical frame-to-frame (<em>F<sub>n-1</sub> &rarr; F<sub>n</sub></em>) pipelines are lightweight (&lt;130 MB RAM) but suffer catastrophic, unrecoverable tracking failures in unstructured scenes. Deep learning (DPVO) improves resilience at a substantial memory cost (2.79 GB RAM), while map-enabled tracking with loop closure (ORB-SLAM Mono) achieves the only sub-10 m ATE across datasets—motivating the transition from adjacent frame-to-frame VO to <strong>frame-to-map</strong> tracking over a sliding window of keyframes.
+              <strong>Key Takeaway:</strong> Classical frame-to-frame (<em>F<sub>n-1</sub> &rarr; F<sub>n</sub></em>) pipelines are lightweight (&lt;130 MB RAM, &lt;40% CPU) but suffer sudden, unrecoverable front-end breakdowns in unstructured scenes (65&ndash;66 m ATE on GITAM). Deep learning (DPVO) improves resilience (38.60 m ATE on GITAM; 0.03&deg; RPE<sub>R</sub> on KITTI) at high memory cost (2.79 GB RAM). Map-enabled tracking with loop closure (ORB-SLAM Mono) achieves the only sub-10 m ATE across datasets (7.98 m on GITAM; 17.10 m on KITTI Seq-09)—motivating a shift from frame-to-frame VO to <strong>frame-to-map</strong> tracking over a sliding window of keyframes.
             </div>
           </div>
         </div>
@@ -574,14 +579,14 @@
             <tr>
               <td><strong>DPVO</strong></td>
               <td class="num">105.55</td>
-              <td class="num">0.18</td>
+              <td class="num"><strong>0.18</strong></td>
               <td class="num"><strong>0.03</strong></td>
               <td class="num">10.71</td>
               <td class="num"><strong>0.21</strong></td>
               <td class="num">154.11</td>
               <td class="num">38.60</td>
               <td class="num">0.18</td>
-              <td class="num">0.55</td>
+              <td class="num"><strong>0.55</strong></td>
               <td class="num">43.07</td>
               <td class="num">43.51</td>
               <td class="num">35.47</td>
@@ -610,10 +615,10 @@
               <td class="num">2.71</td>
               <td class="num">172.59</td>
               <td class="num">65.77</td>
-              <td class="num">0.16</td>
+              <td class="num"><strong>0.16</strong></td>
               <td class="num">8.05</td>
-              <td class="num">35.06</td>
-              <td class="num">31.97</td>
+              <td class="num"><strong>35.06</strong></td>
+              <td class="num"><strong>31.97</strong></td>
               <td class="num">56.66</td>
             </tr>
             <tr>
@@ -634,16 +639,16 @@
             <tr>
               <td><strong>ORB-SLAM (Mono)</strong></td>
               <td class="num"><strong>17.10</strong>&dagger;</td>
-              <td class="num"><strong>1.59</strong>&dagger;</td>
+              <td class="num">1.59&dagger;</td>
               <td class="num">0.14&dagger;</td>
               <td class="num"><strong>5.97</strong>&dagger;</td>
               <td class="num">0.61&dagger;</td>
               <td class="num"><strong>8.70</strong>&dagger;</td>
               <td class="num"><strong>7.98</strong></td>
-              <td class="num"><strong>0.17</strong></td>
-              <td class="num"><strong>0.78</strong></td>
-              <td class="num"><strong>58.67</strong></td>
-              <td class="num"><strong>62.88</strong></td>
+              <td class="num">0.17</td>
+              <td class="num">0.78</td>
+              <td class="num">58.67</td>
+              <td class="num">62.88</td>
               <td class="num"><strong>11.27</strong></td>
             </tr>
           </tbody>
@@ -719,6 +724,42 @@
       <p class="table-note">
         Note: Due to Jetson Xavier NX's unified memory architecture, GPU memory consumed by DPVO and DF-VO is implicitly reflected in the RAM figures. Full per-run trajectories and profiling logs are archived in <a href="https://github.com/thippeswammy/Comparative-Visual-Odometry/tree/master/evaluation_results" target="_blank" rel="noopener"><code>evaluation_results/</code></a>.
       </p>
+
+      <h3 class="title is-5 mt-5 mb-3">Key Findings &amp; Practical Insights</h3>
+      <div class="columns is-multiline is-variable is-3">
+        <div class="column is-6">
+          <div class="figure-card" style="justify-content: flex-start;">
+            <p class="mb-1"><strong>1. Why Classical Frame-to-Frame VO Breaks Down</strong></p>
+            <p class="is-size-7 has-text-grey-dark">
+              Feature-Based VO (103.86 m KITTI / 66.20 m GITAM ATE) and Optical Flow VO (104.02 m / 65.77 m) are the lightest on compute (&lt;130 MB RAM, &lt;40% CPU), but strict <em>F<sub>n-1</sub> &rarr; F<sub>n</sub></em> tracking suffers sudden, unrecoverable front-end jumps under motion blur, drastic lighting, or textureless pavement.
+            </p>
+          </div>
+        </div>
+        <div class="column is-6">
+          <div class="figure-card" style="justify-content: flex-start;">
+            <p class="mb-1"><strong>2. Map-Enabled SLAM vs. Open-Loop VO</strong></p>
+            <p class="is-size-7 has-text-grey-dark">
+              ORB-SLAM (Mono) achieved the lowest ATE (17.10 m on KITTI Seq-09, ~1.0% of path; 7.98 m on GITAM, ~1.3% of path)—the only sub-10 m result—because local map tracking and loop closure prevent front-end collapse, though it failed to initialize on feature-sparse KITTI Seq-01.
+            </p>
+          </div>
+        </div>
+        <div class="column is-6">
+          <div class="figure-card" style="justify-content: flex-start;">
+            <p class="mb-1"><strong>3. Deep Learning Generalization &amp; Memory Cost</strong></p>
+            <p class="is-size-7 has-text-grey-dark">
+              DPVO generalized across both datasets (38.60 m GITAM ATE, ~6.4% of path; best rotational tracking 0.03&deg; RPE<sub>R</sub> on KITTI) at 2.65&ndash;2.79 GB RAM. DF-VO struggled on KITTI (188.97 m ATE, 75% CPU) and lost tracking early on both GITAM sequences.
+            </p>
+          </div>
+        </div>
+        <div class="column is-6">
+          <div class="figure-card" style="justify-content: flex-start;">
+            <p class="mb-1"><strong>4. Resolution-Normalized Throughput (Mpx/s)</strong></p>
+            <p class="is-size-7 has-text-grey-dark">
+              Normalizing FPS by image resolution shows DPVO's cost is constant across datasets (0.57 Mpx/s), while classical methods remain ~0.89&ndash;1.12 Mpx/s—confirming that higher raw FPS on GITAM reflects smaller 640&times;480 frames rather than faster per-pixel compute.
+            </p>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -738,7 +779,8 @@
 
       <!-- KITTI Seq-01 -->
       <div class="seq-group" data-seq="kitti-01">
-        <h3 class="title is-5 mb-3">KITTI Seq-01 (Highway &mdash; 1,101 frames, 2,453 m)</h3>
+        <h3 class="title is-5 mb-1">KITTI Seq-01 (Highway &mdash; 1,101 frames, 2,453 m)</h3>
+        <p class="is-size-7 has-text-grey mb-3">High-speed highway scenario testing feature-sparse conditions; ORB-SLAM (Mono) failed to initialize on this sequence.</p>
         <div class="columns is-multiline is-variable is-3">
           <div class="column is-3-desktop is-6-tablet">
             <div class="figure-card">
@@ -769,7 +811,8 @@
 
       <!-- KITTI Seq-09 -->
       <div class="seq-group" data-seq="kitti-09">
-        <h3 class="title is-5 mb-3">KITTI Seq-09 (Urban &mdash; 1,591 frames, 1,705 m)</h3>
+        <h3 class="title is-5 mb-1">KITTI Seq-09 (Urban &mdash; 1,591 frames, 1,705 m)</h3>
+        <p class="is-size-7 has-text-grey mb-3">Dense urban driving with frequent turns and dynamic obstacles; ORB-SLAM's loop closure yields tight alignment while Feature-Based and Optical Flow show progressive lateral drift.</p>
         <div class="columns is-multiline is-variable is-3">
           <div class="column is-4-desktop is-6-tablet">
             <div class="figure-card">
@@ -806,7 +849,8 @@
 
       <!-- GITAM Seq-G00 -->
       <div class="seq-group" data-seq="gitam-g00">
-        <h3 class="title is-5 mb-3">Custom GITAM Dataset &mdash; Seq-G00 (Easy, Single Loop, ~430.5 m)</h3>
+        <h3 class="title is-5 mb-1">Custom GITAM Dataset &mdash; Seq-G00 (Easy, Single Loop, ~430.5 m)</h3>
+        <p class="is-size-7 has-text-grey mb-3">Single-loop campus path (3,447 frames); ORB-SLAM best preserves the loop structure while Feature-Based VO shows scale collapse at narrow, feature-sparse segments.</p>
         <div class="columns is-multiline is-variable is-3">
           <div class="column is-3-desktop is-6-tablet">
             <div class="figure-card">
@@ -837,7 +881,8 @@
 
       <!-- GITAM Seq-G01 -->
       <div class="seq-group" data-seq="gitam-g01">
-        <h3 class="title is-5 mb-3">Custom GITAM Dataset &mdash; Seq-G01 (Hard, Multi-Loop Intersecting, ~773.9 m)</h3>
+        <h3 class="title is-5 mb-1">Custom GITAM Dataset &mdash; Seq-G01 (Hard, Multi-Loop Intersecting, ~773.9 m)</h3>
+        <p class="is-size-7 has-text-grey mb-3">Multi-loop intersecting path (5,519 frames) with low-texture pavement; ORB-SLAM maintains fidelity through loop closure while DPVO drifts on low-texture straight segments.</p>
         <div class="columns is-multiline is-variable is-3">
           <div class="column is-3-desktop is-6-tablet">
             <div class="figure-card">
