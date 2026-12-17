@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vision-Based Odometry: Comparative Analysis on Standard and Custom Datasets</title>
+  <meta name="description" content="Comparative analysis of five monocular Visual Odometry paradigms on KITTI and Custom GITAM Campus AV datasets for resource-limited vehicle platforms (NVIDIA Jetson Xavier NX).">
+  <meta name="keywords" content="Visual Odometry, SLAM, DPVO, DF-VO, ORB-SLAM, Optical Flow, KITTI, GITAM-Campus-AV, Jetson Xavier NX">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Castoro&family=Google+Sans:wght@400;500;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+
+  <style>
+    body {
+      font-family: 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: #2c3e50;
+      background-color: #ffffff;
+    }
+
+    .publication-title {
+      font-family: 'Google Sans', 'Noto Sans', sans-serif;
+      font-weight: 700;
+      line-height: 1.22;
+    }
+
+    .publication-authors {
+      font-family: 'Google Sans', 'Noto Sans', sans-serif;
+      margin-top: 0.65rem;
+    }
+
+    .publication-authors a {
+      color: #209cee !important;
+    }
+
+    .publication-authors a:hover {
+      text-decoration: underline;
+    }
+
+    .author-block {
+      display: inline-block;
+      margin: 0 0.2rem;
+    }
+
+    .publication-venue {
+      color: #555;
+      font-weight: 600;
+      margin-top: 0.5rem;
+    }
+
+    .link-block a {
+      margin: 0.3rem 0.25rem;
+    }
+
+    .button .icon svg {
+      width: 1em;
+      height: 1em;
+      vertical-align: -0.125em;
+    }
+
+    .teaser .hero-body {
+      padding-top: 0.5rem;
+      padding-bottom: 2.5rem;
+    }
+
+    .teaser-card {
+      background: #fafafa;
+      border: 1px solid #e6e8eb;
+      border-radius: 12px;
+      padding: 1.25rem;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+    }
+
+    .teaser-card img {
+      border-radius: 8px;
+      max-height: 440px;
+      width: auto;
+      object-fit: cover;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .key-takeaway {
+      background: #f4f8fb;
+      border-left: 4px solid #209cee;
+      border-radius: 6px;
+      padding: 1rem 1.25rem;
+      margin-top: 1.25rem;
+    }
+
+    .section-heading {
+      font-family: 'Google Sans', 'Noto Sans', sans-serif;
+      font-weight: 700;
+      margin-bottom: 1.25rem !important;
+    }
+
+    .figure-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 0.85rem;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .figure-card:hover {
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      transform: translateY(-2px);
+    }
+
+    .figure-card img {
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      cursor: zoom-in;
+      object-fit: contain;
+    }
+
+    .figure-caption {
+      font-size: 0.85rem;
+      color: #4a5568;
+      margin-top: 0.6rem;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .arch-img {
+      max-height: 420px;
+      width: auto !important;
+      margin: 0 auto;
+      display: block;
+    }
+
+    .metrics-table th,
+    .metrics-table td {
+      font-size: 0.88rem;
+      vertical-align: middle !important;
+      white-space: nowrap;
+    }
+
+    .metrics-table thead th {
+      background-color: #f7f9fc;
+      color: #1a202c;
+      font-weight: 700;
+    }
+
+    .metrics-table .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .table-note {
+      font-size: 0.85rem;
+      color: #5a6577;
+      margin-top: 0.5rem;
+    }
+
+    .seq-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .seq-group {
+      margin-bottom: 2.25rem;
+    }
+
+    .seq-group.is-hidden-group {
+      display: none;
+    }
+
+    .bibtex-wrapper {
+      position: relative;
+    }
+
+    .copy-bibtex-btn {
+      position: absolute;
+      top: 0.65rem;
+      right: 0.65rem;
+      z-index: 2;
+    }
+
+    pre {
+      background-color: #f5f7fa;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 1.25rem;
+      font-size: 0.88rem;
+      overflow-x: auto;
+    }
+
+    .footer {
+      background-color: #fafafa;
+      padding: 2.5rem 1.5rem;
+      border-top: 1px solid #eee;
+    }
+
+    /* Lightbox Modal */
+    .lightbox-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(10, 14, 20, 0.88);
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .lightbox-modal.is-active {
+      display: flex;
+    }
+
+    .lightbox-content {
+      max-width: 92vw;
+      max-height: 90vh;
+      text-align: center;
+    }
+
+    .lightbox-content img {
+      max-width: 100%;
+      max-height: 82vh;
+      border-radius: 8px;
+      background: #fff;
+      padding: 0.35rem;
+    }
+
+    .lightbox-caption {
+      color: #f1f5f9;
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 1rem;
+      right: 1.25rem;
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      font-size: 1.4rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .lightbox-close:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+            <h1 class="title is-2 publication-title">
+              Vision-Based Odometry: Comparative Analysis on Standard and Custom Datasets for Resource-Limited Vehicle Platforms
+            </h1>
+
+            <div class="is-size-5 publication-authors">
+              <span class="author-block">
+                <a href="mailto:sainagella2811@gmail.com">N Sai Pranay Kumar</a><sup>1</sup>,
+              </span>
+              <span class="author-block">
+                <a href="https://github.com/thippeswammy" target="_blank" rel="noopener">Thippeswamy K S</a><sup>2</sup>,
+              </span>
+              <span class="author-block">
+                <a href="mailto:prithvisekhar@gmail.com">Dr. Prithvi Sekhar Pagala</a><sup>2</sup>
+              </span>
+            </div>
+
+            <div class="is-size-6 publication-authors">
+              <span class="author-block"><sup>1</sup>Virya Autonomous Technologies</span>
+              <span class="author-block"><sup>2</sup>GITAM University, Bengaluru (MURTI-SDV Lab)</span>
+            </div>
+
+            <div class="is-size-6 publication-venue">
+              <span>IEEE Xplore &middot; Document 11766505</span>
+            </div>
+
+            <div class="column has-text-centered">
+              <div class="publication-links">
+                <!-- IEEE Paper Link -->
+                <span class="link-block">
+                  <a href="https://ieeexplore.ieee.org/abstract/document/11766505/" target="_blank" rel="noopener" class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon">
+                      <svg aria-hidden="true" viewBox="0 0 384 512"><path fill="currentColor" d="M181.9 256.1c-5-16-4.9-46.9-2-46.9 8.4 0 7.6 36.9 2 46.9zm-1.7 47.2c-7.7 20.2-17.3 43.3-28.4 62.7 18.3-7 39-17.2 62.9-21.9-12.7-9.6-24.9-23.4-34.5-40.8zM86.1 428.1c0 .8 13.2-5.4 34.9-40.2-6.7 6.3-29.1 24.5-34.9 40.2zM248 160h136v328c0 13.3-10.7 24-24 24H24c-13.3 0-24-10.7-24-24V24C0 10.7 10.7 0 24 0h200v136c0 13.2 10.8 24 24 24zm-8 171.8c-20-12.2-33.3-29-42.7-53.8 4.5-18.5 11.6-46.6 6.2-64.2-4.7-29.4-42.4-26.5-47.8-6.8-5 18.3-.4 44.1 8.1 77-11.6 27.6-28.7 64.6-40.8 85.8-.1 0-.1.1-.2.1-27.1 13.9-73.6 44.5-54.5 68 5.6 6.9 16 10 21.5 10 17.9 0 35.7-18 61.1-61.8 25.8-8.5 54.1-19.1 79-23.2 21.7 11.8 47.1 19.5 64 19.5 29.2 0 31.2-32 19.7-43.4-13.9-13.6-54.3-9.7-73.6-7.2zM377 105L279 7c-4.5-4.5-10.6-7-17-7h-6v128h128v-6.1c0-6.3-2.5-12.4-7-16.9zm-74.1 255.3c4.1-2.7-2.5-11.9-42.8-9 37.1 15.8 42.8 9 42.8 9z"/></svg>
+                    </span>
+                    <span>Paper</span>
+                  </a>
+                </span>
+
+                <!-- Code Link -->
+                <span class="link-block">
+                  <a href="https://github.com/thippeswammy/Comparative-Visual-Odometry" target="_blank" rel="noopener" class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon">
+                      <svg aria-hidden="true" viewBox="0 0 496 512"><path fill="currentColor" d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8z"/></svg>
+                    </span>
+                    <span>Code</span>
+                  </a>
+                </span>
+
+                <!-- Dataset GitHub -->
+                <span class="link-block">
+                  <a href="https://github.com/GITAM-MURTI-SDVLab/GITAM-Campus-AV" target="_blank" rel="noopener" class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon">
+                      <svg aria-hidden="true" viewBox="0 0 448 512"><path fill="currentColor" d="M448 73.143v45.714C448 159.143 347.667 192 224 192S0 159.143 0 118.857V73.143C0 32.857 100.333 0 224 0s224 32.857 224 73.143zM448 176v102.857C448 319.143 347.667 352 224 352S0 319.143 0 278.857V176c48.125 33.143 136.208 48.572 224 48.572S399.874 209.143 448 176zm0 160v102.857C448 479.143 347.667 512 224 512S0 479.143 0 438.857V336c48.125 33.143 136.208 48.572 224 48.572S399.874 369.143 448 336z"/></svg>
+                    </span>
+                    <span>Dataset</span>
+                  </a>
+                </span>
+
+                <!-- Hugging Face -->
+                <span class="link-block">
+                  <a href="https://huggingface.co/datasets/SDVLab/GITAM-Campus-AV" target="_blank" rel="noopener" class="external-link button is-normal is-rounded is-dark">
+                    <span>🤗 Hugging Face</span>
+                  </a>
+                </span>
+
+                <!-- Lab Org -->
+                <span class="link-block">
+                  <a href="https://github.com/GITAM-MURTI-SDVLab" target="_blank" rel="noopener" class="external-link button is-normal is-rounded is-dark">
+                    <span>GITAM-MURTI-SDVLab</span>
+                  </a>
+                </span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Teaser Platform Visual -->
+  <section class="hero teaser">
+    <div class="container is-max-desktop">
+      <div class="hero-body">
+        <div class="teaser-card has-text-centered">
+          <img src="assets/platform/autonomous_buggy.jpg" alt="Autonomous Ground Vehicle Platform at GITAM University" class="zoomable">
+          <p class="subtitle is-6 mt-3 mb-0 has-text-grey-dark">
+            Autonomous ground vehicle testbed at <strong>GITAM University, Bengaluru</strong> equipped with an <strong>NVIDIA Jetson Xavier NX</strong>, Intel RealSense D435i, Velodyne VLP-16, and CUAV C-RTK 2HP dual-antenna GNSS for real-world monocular Visual Odometry benchmarking.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Overview / Abstract -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-3 section-heading">Overview</h2>
+          <div class="content has-text-justified">
+            <p>
+              Visual Odometry (VO) enables continuous ego-motion estimation in GPS-denied or degraded environments using low-cost, compact camera sensors. While standard benchmarks such as KITTI provide structured, predictable driving conditions, real-world autonomous deployment on resource-constrained embedded hardware introduces uneven terrain, vegetation occlusion, variable lighting, low-texture pavement, and dynamic obstacles.
+            </p>
+            <p>
+              We present a <strong>unified comparative benchmark</strong> of <strong>five monocular VO paradigms</strong>—spanning classical feature-based, sparse optical flow, deep learning-based, and map-enabled SLAM baselines—evaluated under a common <strong>7DoF Umeyama similarity alignment</strong> protocol on both the <strong>KITTI Odometry Benchmark</strong> (<code>Seq-01</code> Highway &amp; <code>Seq-09</code> Urban) and our <strong>Custom GITAM-Campus-AV Dataset</strong> (<code>Seq-G00</code> Easy &amp; <code>Seq-G01</code> Hard).
+            </p>
+
+            <div class="key-takeaway">
+              <strong>Key Takeaway:</strong> Classical frame-to-frame (<em>F<sub>n-1</sub> &rarr; F<sub>n</sub></em>) pipelines are lightweight (&lt;130 MB RAM) but suffer catastrophic, unrecoverable tracking failures in unstructured scenes. Deep learning (DPVO) improves resilience at a substantial memory cost (2.79 GB RAM), while map-enabled tracking with loop closure (ORB-SLAM Mono) achieves the only sub-10 m ATE across datasets—motivating the transition from adjacent frame-to-frame VO to <strong>frame-to-map</strong> tracking over a sliding window of keyframes.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Evaluated Monocular VO Methods -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 section-heading has-text-centered">Evaluated Monocular VO Methods</h2>
+      <div class="table-container">
+        <table class="table is-bordered is-striped is-hoverable is-fullwidth">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Method</th>
+              <th>Paradigm</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td><strong>Feature-Based VO</strong></td>
+              <td>Classical Geometric</td>
+              <td>ORB keypoints + Brute-Force Hamming matcher + RANSAC Essential Matrix (5-point algorithm)</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td><strong>Optical Flow VO</strong></td>
+              <td>Classical Optical Flow</td>
+              <td>GFTT keypoints tracked via pyramidal Lucas-Kanade + RANSAC Essential Matrix</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td><strong>DPVO</strong></td>
+              <td>Deep Learning (Patch-Based)</td>
+              <td>Recurrent sparse patch tracking with differentiable bundle adjustment</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td><strong>DF-VO</strong></td>
+              <td>Deep Learning (Flow + Depth)</td>
+              <td>Coupled deep optical flow and monocular depth with flow-depth consistency pose optimization</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td><strong>ORB-SLAM (Mono)</strong></td>
+              <td>Map-Enabled SLAM Baseline</td>
+              <td>Full monocular SLAM with local map tracking, loop closure, and DBoW2 relocalization</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hardware Platform & Custom GITAM Dataset -->
+  <section class="section" style="background-color: #fafafa;">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 section-heading has-text-centered">Hardware Platform &amp; Custom GITAM Dataset</h2>
+      <div class="content has-text-justified">
+        <p>
+          All algorithms were profiled on an autonomous buggy developed at <strong>GITAM University, Bengaluru</strong>, powered by an <strong>NVIDIA Jetson Xavier NX</strong> (6-core Carmel CPU, 384-core Volta GPU, 8 GB LPDDR4x RAM, Ubuntu 20.04 <code>aarch64</code>).
+        </p>
+      </div>
+
+      <h3 class="title is-5 mt-5 mb-3">Sensor Suite</h3>
+      <div class="table-container">
+        <table class="table is-bordered is-striped is-fullwidth">
+          <thead>
+            <tr>
+              <th>Sensor</th>
+              <th>Model</th>
+              <th>Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Camera</strong></td>
+              <td>Intel RealSense D435i</td>
+              <td>RGB stream (640 &times; 480 @ 30 FPS, intrinsically calibrated) — <strong>primary VO input</strong></td>
+            </tr>
+            <tr>
+              <td><strong>LiDAR</strong></td>
+              <td>Velodyne VLP-16</td>
+              <td>16-channel 3D structural capture (recorded synchronously, not used as VO input)</td>
+            </tr>
+            <tr>
+              <td><strong>GNSS</strong></td>
+              <td>CUAV C-RTK 2HP (Dual-Antenna)</td>
+              <td>Centimeter-level RTK position (converted to UTM) + full attitude (yaw/pitch/roll) for <strong>ground truth</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="title is-5 mt-5 mb-3">Dataset Sequences</h3>
+      <div class="content">
+        <ul>
+          <li><strong>Seq-G00 (Easy)</strong> &rarr; <code>2026_01_14_drive_0001_sb_circles</code>: Single-loop trajectory (~430.5 m, 3,447 frames) with varying path widths and non-uniform feature density.</li>
+          <li><strong>Seq-G01 (Hard)</strong> &rarr; <code>2026_01_14_drive_0002_main_gate_loop</code>: Multi-loop intersecting trajectory (~773.9 m, 5,519 frames) featuring long straight stretches, sharp turns, vegetation occlusion, and near-featureless pavement.</li>
+        </ul>
+      </div>
+
+      <div class="columns is-variable is-4 mt-2">
+        <div class="column is-6">
+          <div class="figure-card">
+            <img src="assets/platform/gitam_seq_g00_gt.png" alt="GITAM Seq-G00 Ground Truth" class="zoomable">
+            <div class="figure-caption"><strong>Seq-G00 (Easy)</strong> — Single-loop (~430.5 m, 3,447 frames)</div>
+          </div>
+        </div>
+        <div class="column is-6">
+          <div class="figure-card">
+            <img src="assets/platform/gitam_seq_g01_gt.png" alt="GITAM Seq-G01 Ground Truth" class="zoomable">
+            <div class="figure-caption"><strong>Seq-G01 (Hard)</strong> — Multi-loop (~773.9 m, 5,519 frames)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Evaluation & Computational Profiling Architectures -->
+  <section class="section">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 section-heading has-text-centered">Evaluation &amp; Profiling Architectures</h2>
+      <div class="content has-text-justified">
+        <p>
+          Because of conference page limits, the full trajectory evaluation pipeline diagram was omitted from the published IEEE paper. Both architectures used in our framework are presented below:
+        </p>
+      </div>
+
+      <div class="columns is-variable is-5 mt-2">
+        <div class="column is-6">
+          <div class="figure-card">
+            <img src="assets/architecture/evaluation_pipeline.png" alt="Trajectory Evaluation Architecture" class="arch-img zoomable">
+            <div class="figure-caption">
+              <strong>Trajectory Evaluation Architecture</strong> (<code>kitti-odom-eval/</code>)
+            </div>
+          </div>
+        </div>
+        <div class="column is-6">
+          <div class="figure-card">
+            <img src="assets/architecture/resource_monitor_pipeline.png" alt="Asynchronous Resource Monitoring Architecture" class="arch-img zoomable">
+            <div class="figure-caption">
+              <strong>Asynchronous Resource Monitoring Architecture</strong> (<code>utils/monitor.py</code>)
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="columns is-variable is-5 mt-3">
+        <div class="column is-6">
+          <div class="content is-small">
+            <p>
+              <strong>1. Trajectory Evaluation Pipeline (<code>kitti-odom-eval/</code>):</strong> Each predicted trajectory is aligned once to ground truth using a <strong>7DoF Umeyama similarity transform</strong> (rotation, translation, scale), after which global <strong>ATE</strong>, local-to-mid-range <strong>RPE<sub>T</sub> / RPE<sub>R</sub></strong> over {100, 200, &hellip;, 800} m sub-trajectories, length-normalized <strong><em>t<sub>rel</sub></em> / <em>r<sub>rel</sub></em></strong>, and endpoint <strong>Drift</strong> are computed.
+            </p>
+          </div>
+        </div>
+        <div class="column is-6">
+          <div class="content is-small">
+            <p>
+              <strong>2. Computational Resource Monitoring (<code>utils/monitor.py</code>):</strong> Each VO runner spawns <code>utils/monitor.py</code> as an <strong>asynchronous subprocess</strong> attached to the VO process PID (<code>--pid</code>), sampling CPU%, RSS RAM (MB), and GPU utilization/memory/power (via <code>psutil</code> and <code>pynvml</code>) at 1 Hz and exporting averaged statistics to <code>usage.json</code> upon completion.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quantitative Results (Metrics Tables) -->
+  <section class="section" id="results" style="background-color: #fafafa;">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 section-heading has-text-centered">Quantitative Results</h2>
+
+      <h3 class="title is-5 mt-4 mb-3">Trajectory Accuracy (KITTI Benchmark vs. Custom GITAM Dataset)</h3>
+      <div class="table-container">
+        <table class="table is-bordered is-striped is-hoverable is-fullwidth metrics-table">
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th class="num">KITTI ATE (m)</th>
+              <th class="num">KITTI RPE<sub>T</sub> (m)</th>
+              <th class="num">KITTI RPE<sub>R</sub> (&deg;)</th>
+              <th class="num">KITTI <em>t<sub>rel</sub></em> (%)</th>
+              <th class="num">KITTI <em>r<sub>rel</sub></em> (&deg;/100m)</th>
+              <th class="num">KITTI Drift (m)</th>
+              <th class="num">GITAM ATE (m)</th>
+              <th class="num">GITAM RPE<sub>T</sub> (m)</th>
+              <th class="num">GITAM RPE<sub>R</sub> (&deg;)</th>
+              <th class="num">GITAM <em>t<sub>rel</sub></em> (%)</th>
+              <th class="num">GITAM <em>r<sub>rel</sub></em> (&deg;/100m)</th>
+              <th class="num">GITAM Drift (m)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>DPVO</strong></td>
+              <td class="num">105.55</td>
+              <td class="num">0.18</td>
+              <td class="num"><strong>0.03</strong></td>
+              <td class="num">10.71</td>
+              <td class="num"><strong>0.21</strong></td>
+              <td class="num">154.11</td>
+              <td class="num">38.60</td>
+              <td class="num">0.18</td>
+              <td class="num">0.55</td>
+              <td class="num">43.07</td>
+              <td class="num">43.51</td>
+              <td class="num">35.47</td>
+            </tr>
+            <tr>
+              <td><strong>DF-VO</strong></td>
+              <td class="num">188.97</td>
+              <td class="num">1.06</td>
+              <td class="num">0.64</td>
+              <td class="num">45.21</td>
+              <td class="num">11.81</td>
+              <td class="num">150.45</td>
+              <td class="num">&mdash;</td>
+              <td class="num">&mdash;</td>
+              <td class="num">&mdash;</td>
+              <td class="num">&mdash;</td>
+              <td class="num">&mdash;</td>
+              <td class="num">&mdash;</td>
+            </tr>
+            <tr>
+              <td><strong>Optical Flow VO</strong></td>
+              <td class="num">104.02</td>
+              <td class="num">0.29</td>
+              <td class="num">0.27</td>
+              <td class="num">11.57</td>
+              <td class="num">2.71</td>
+              <td class="num">172.59</td>
+              <td class="num">65.77</td>
+              <td class="num">0.16</td>
+              <td class="num">8.05</td>
+              <td class="num">35.06</td>
+              <td class="num">31.97</td>
+              <td class="num">56.66</td>
+            </tr>
+            <tr>
+              <td><strong>Feature-Based VO</strong></td>
+              <td class="num">103.86</td>
+              <td class="num">0.55</td>
+              <td class="num">0.22</td>
+              <td class="num">13.74</td>
+              <td class="num">1.97</td>
+              <td class="num">142.96</td>
+              <td class="num">66.20</td>
+              <td class="num">0.24</td>
+              <td class="num">7.01</td>
+              <td class="num">44.59</td>
+              <td class="num">45.45</td>
+              <td class="num">65.08</td>
+            </tr>
+            <tr>
+              <td><strong>ORB-SLAM (Mono)</strong></td>
+              <td class="num"><strong>17.10</strong>&dagger;</td>
+              <td class="num"><strong>1.59</strong>&dagger;</td>
+              <td class="num">0.14&dagger;</td>
+              <td class="num"><strong>5.97</strong>&dagger;</td>
+              <td class="num">0.61&dagger;</td>
+              <td class="num"><strong>8.70</strong>&dagger;</td>
+              <td class="num"><strong>7.98</strong></td>
+              <td class="num"><strong>0.17</strong></td>
+              <td class="num"><strong>0.78</strong></td>
+              <td class="num"><strong>58.67</strong></td>
+              <td class="num"><strong>62.88</strong></td>
+              <td class="num"><strong>11.27</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">
+        &dagger; ORB-SLAM (Mono) KITTI results are reported on Seq-09 only (failed to initialize on high-speed feature-sparse Seq-01). DF-VO failed to track on both Custom GITAM Dataset sequences.
+      </p>
+
+      <h3 class="title is-5 mt-5 mb-3">Computational Efficiency (NVIDIA Jetson Xavier NX)</h3>
+      <div class="table-container">
+        <table class="table is-bordered is-striped is-hoverable is-fullwidth metrics-table">
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th class="num">KITTI FPS</th>
+              <th class="num">KITTI CPU (%)</th>
+              <th class="num">KITTI RAM (MB)</th>
+              <th class="num">GITAM FPS</th>
+              <th class="num">GITAM CPU (%)</th>
+              <th class="num">GITAM RAM (MB)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>DPVO</strong></td>
+              <td class="num">1.25</td>
+              <td class="num">22.96</td>
+              <td class="num">2792.60</td>
+              <td class="num">1.84</td>
+              <td class="num">21.81</td>
+              <td class="num">2653.00</td>
+            </tr>
+            <tr>
+              <td><strong>DF-VO</strong></td>
+              <td class="num">1.12</td>
+              <td class="num">75.00</td>
+              <td class="num">1800.00</td>
+              <td class="num"><em>Failed</em></td>
+              <td class="num"><em>Failed</em></td>
+              <td class="num"><em>Failed</em></td>
+            </tr>
+            <tr>
+              <td><strong>Optical Flow VO</strong></td>
+              <td class="num">2.24</td>
+              <td class="num">28.97</td>
+              <td class="num">113.81</td>
+              <td class="num">2.91</td>
+              <td class="num">29.07</td>
+              <td class="num">106.35</td>
+            </tr>
+            <tr>
+              <td><strong>Feature-Based VO</strong></td>
+              <td class="num">2.36</td>
+              <td class="num">38.80</td>
+              <td class="num">126.81</td>
+              <td class="num">3.66</td>
+              <td class="num">39.18</td>
+              <td class="num">127.90</td>
+            </tr>
+            <tr>
+              <td><strong>ORB-SLAM (Mono)</strong></td>
+              <td class="num">2.51</td>
+              <td class="num">45.95</td>
+              <td class="num">1347.68</td>
+              <td class="num">3.69</td>
+              <td class="num">43.65</td>
+              <td class="num">1280.00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">
+        Note: Due to Jetson Xavier NX's unified memory architecture, GPU memory consumed by DPVO and DF-VO is implicitly reflected in the RAM figures. Full per-run trajectories and profiling logs are archived in <a href="https://github.com/thippeswammy/Comparative-Visual-Odometry/tree/master/evaluation_results" target="_blank" rel="noopener"><code>evaluation_results/</code></a>.
+      </p>
+    </div>
+  </section>
+
+  <!-- Trajectory Comparison Plots -->
+  <section class="section" id="plots">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 section-heading has-text-centered">Trajectory Comparison Plots</h2>
+      <p class="has-text-centered has-text-grey mb-4">Click any trajectory plot to inspect full resolution.</p>
+
+      <div class="seq-filter-bar" role="tablist" aria-label="Filter trajectory plots by sequence">
+        <button class="button is-small is-rounded is-dark" data-filter="all">All Sequences</button>
+        <button class="button is-small is-rounded is-light" data-filter="kitti-01">KITTI Seq-01 (Highway)</button>
+        <button class="button is-small is-rounded is-light" data-filter="kitti-09">KITTI Seq-09 (Urban)</button>
+        <button class="button is-small is-rounded is-light" data-filter="gitam-g00">GITAM Seq-G00 (Easy)</button>
+        <button class="button is-small is-rounded is-light" data-filter="gitam-g01">GITAM Seq-G01 (Hard)</button>
+      </div>
+
+      <!-- KITTI Seq-01 -->
+      <div class="seq-group" data-seq="kitti-01">
+        <h3 class="title is-5 mb-3">KITTI Seq-01 (Highway &mdash; 1,101 frames, 2,453 m)</h3>
+        <div class="columns is-multiline is-variable is-3">
+          <div class="column is-3-desktop is-6-tablet">
+            <div class="figure-card">
+              <img src="assets/plots/kitti_01_feature_based.png" alt="KITTI Seq-01 Feature-Based VO" class="zoomable">
+              <div class="figure-caption">Feature-Based VO</div>
+            </div>
+          </div>
+          <div class="column is-3-desktop is-6-tablet">
+            <div class="figure-card">
+              <img src="assets/plots/kitti_01_optical_flow.png" alt="KITTI Seq-01 Optical Flow VO" class="zoomable">
+              <div class="figure-caption">Optical Flow VO</div>
+            </div>
+          </div>
+          <div class="column is-3-desktop is-6-tablet">
+            <div class="figure-card">
+              <img src="assets/plots/kitti_01_dpvo.png" alt="KITTI Seq-01 DPVO" class="zoomable">
+              <div class="figure-caption">DPVO</div>
+            </div>
+          </div>
+          <div class="column is-3-desktop is-6-tablet">
+            <div class="figure-card">
+              <img src="assets/plots/kitti_01_dfvo.png" alt="KITTI Seq-01 DF-VO" class="zoomable">
+              <div class="figure-caption">DF-VO</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KITTI Seq-09 -->
+      <div class="seq-group" data-seq="kitti-09">
+        <h3 class="title is-5 mb-3">KITTI Seq-09 (Urban &mdash; 1,591 frames, 1,705 m)</h3>
+        <div class="columns is-multiline is-variable is-3">
+          <div class="column is-4-desktop is-6-tablet">
+            <div class="figure-card">
+              <img src="assets/plots/kitti_09_feature_based.png" alt="KITTI Seq-09 Feature-Based VO" class="zoomable">
+              <div class="figure-caption">Feature-Based VO</div>
+            </div>
+          </div>
+          <div class="column is-4-desktop is-6-tablet">
+            <div class="figure-card">
+              <img src="assets/plots/kitti_09_optical_flow.png" alt="KITTI Seq-09 Optical Flow VO" class="zoomable">
+              <div class="figure-caption">Optical Flow VO</div>
+            </div>
+          </div>
+          <div class="column is-4-desktop is-6-tablet">
+            <div class="figure-card">
+              <img src="assets/plots/kitti_09_dpvo.png" alt="KITTI Seq-09 DPVO" class="zoomable">
+              <div class="figure-caption">DPVO</div>
+            </div>
+          </div>
+          <div class="column is-4-desktop is-6-tablet">
+            <div class="figure-card">
+              <img src="assets/plots/kitti_09_dfvo.png" alt="KITTI Seq-09 DF-VO" class="zoomable">
+              <div class="figure-caption">DF-VO</div>
+            </div>
+          </div>
+          <div class="column is-4-desktop is-6-tablet">
+            <div class="figure-card">
+              <img src="assets/plots/kitti_09_orb_slam_mono.png" alt="KITTI Seq-09 ORB-SLAM (Mono)" class="zoomable">
+              <div class="figure-caption">ORB-SLAM (Mono)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GITAM Seq-G00 -->
+      <div class="seq-group" data-seq="gitam-g00">
+        <h3 class="title is-5 mb-3">Custom GITAM Dataset &mdash; Seq-G00 (Easy, Single Loop, ~430.5 m)</h3>
+        <div class="columns is-multiline is-variable is-3">
+          <div class="column is-3-desktop is-6-tablet">
+            <div class="figure-card">
+              <img src="assets/plots/gitam_g00_feature_based.png" alt="GITAM Seq-G00 Feature-Based VO" class="zoomable">
+              <div class="figure-caption">Feature-Based VO</div>
+            </div>
+          </div>
+          <div class="column is-3-desktop is-6-tablet">
+            <div class="figure-card">
+              <img src="assets/plots/gitam_g00_optical_flow.png" alt="GITAM Seq-G00 Optical Flow VO" class="zoomable">
+              <div class="figure-caption">Optical Flow VO</div>
+            </div>
+          </div>
+          <div class="column is-3-desktop is-6-tablet">
+            <div class="figure-card">
+              <img src="assets/plots/gitam_g00_dpvo.png" alt="GITAM Seq-G00 DPVO" class="zoomable">
+              <div class="figure-caption">DPVO</div>
+            </div>
+          </div>
+          <div class="column is-3-desktop is-6-tablet">
+            <div class="figure-card">
+              <img src="assets/plots/gitam_g00_orb_slam_mono.png" alt="GITAM Seq-G00 ORB-SLAM (Mono)" class="zoomable">
+              <div class="figure-caption">ORB-SLAM (Mono)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GITAM Seq-G01 -->
+      <div class="seq-group" data-seq="gitam-g01">
+        <h3 class="title is-5 mb-3">Custom GITAM Dataset &mdash; Seq-G01 (Hard, Multi-Loop Intersecting, ~773.9 m)</h3>
+        <div class="columns is-multiline is-variable is-3">
+          <div class="column is-3-desktop is-6-tablet">
+            <div class="figure-card">
+              <img src="assets/plots/gitam_g01_feature_based.png" alt="GITAM Seq-G01 Feature-Based VO" class="zoomable">
+              <div class="figure-caption">Feature-Based VO</div>
+            </div>
+          </div>
+          <div class="column is-3-desktop is-6-tablet">
+            <div class="figure-card">
+              <img src="assets/plots/gitam_g01_optical_flow.png" alt="GITAM Seq-G01 Optical Flow VO" class="zoomable">
+              <div class="figure-caption">Optical Flow VO</div>
+            </div>
+          </div>
+          <div class="column is-3-desktop is-6-tablet">
+            <div class="figure-card">
+              <img src="assets/plots/gitam_g01_dpvo.png" alt="GITAM Seq-G01 DPVO" class="zoomable">
+              <div class="figure-caption">DPVO</div>
+            </div>
+          </div>
+          <div class="column is-3-desktop is-6-tablet">
+            <div class="figure-card">
+              <img src="assets/plots/gitam_g01_orb_slam_mono.png" alt="GITAM Seq-G01 ORB-SLAM (Mono)" class="zoomable">
+              <div class="figure-caption">ORB-SLAM (Mono)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Related Links & Companion Repositories -->
+  <section class="section" id="related" style="background-color: #fafafa;">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column is-full-width">
+          <h2 class="title is-3 section-heading has-text-centered">Related Links &amp; Companion Repositories</h2>
+          <div class="content has-text-justified">
+            <p>
+              <a href="https://github.com/GITAM-MURTI-SDVLab/GITAM-Campus-AV" target="_blank" rel="noopener">GITAM-Campus-AV</a>
+              (<a href="https://huggingface.co/datasets/SDVLab/GITAM-Campus-AV" target="_blank" rel="noopener">Hugging Face</a>) releases the full multi-modal campus autonomous vehicle dataset (RGB, depth, Velodyne VLP-16 LiDAR, RTK-GNSS, ROS 2 MCAP bags, and Python SDK) collected by <a href="https://github.com/GITAM-MURTI-SDVLab" target="_blank" rel="noopener">GITAM-MURTI-SDVLab</a>.
+            </p>
+            <p>
+              <a href="https://github.com/thippeswammy/DPVO" target="_blank" rel="noopener">thippeswammy/DPVO</a> provides our Jetson-compatible Deep Patch Visual Odometry evaluation setup.
+            </p>
+            <p>
+              <a href="https://github.com/thippeswammy/ORB_SLAM2" target="_blank" rel="noopener">thippeswammy/ORB_SLAM2</a> and <a href="https://github.com/thippeswammy/ORB_SLAM3" target="_blank" rel="noopener">thippeswammy/ORB_SLAM3</a> host the monocular and stereo SLAM baselines integrated with asynchronous Jetson resource monitoring.
+            </p>
+            <p>
+              <a href="https://github.com/GITAM-MURTI-SDVLab/kitti-odom-eval" target="_blank" rel="noopener">GITAM-MURTI-SDVLab/kitti-odom-eval</a> provides the unified 7DoF Umeyama alignment and ATE/RPE/Drift evaluation toolbox used across all experiments.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BibTeX -->
+  <section class="section" id="BibTeX">
+    <div class="container is-max-desktop content">
+      <h2 class="title is-3 section-heading">BibTeX</h2>
+      <div class="bibtex-wrapper">
+        <button id="copyBibtexBtn" class="button is-small is-dark is-rounded copy-bibtex-btn" type="button">Copy BibTeX</button>
+        <pre><code id="bibtexCode">@inproceedings{kumar2026vision,
+  title     = {Vision-Based Odometry: Comparative Analysis on Standard and Custom Datasets for Resource-Limited Vehicle Platforms},
+  author    = {Kumar, N Sai Pranay and Thippeswamy, K S and Pagala, Prithvi Sekhar},
+  booktitle = {IEEE},
+  year      = {2026},
+  url       = {https://ieeexplore.ieee.org/abstract/document/11766505/}
+}</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="columns is-centered">
+        <div class="column is-8 has-text-centered">
+          <div class="content is-small">
+            <p>
+              Project page for <strong>Comparative Visual Odometry</strong> &middot; <a href="https://github.com/GITAM-MURTI-SDVLab" target="_blank" rel="noopener">GITAM-MURTI-SDVLab</a>.
+              Page layout inspired by <a href="https://co-tracker.github.io/" target="_blank" rel="noopener">CoTracker</a> and <a href="https://nerfies.github.io/" target="_blank" rel="noopener">Nerfies</a> under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0 License</a>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Image Lightbox -->
+  <div id="lightboxModal" class="lightbox-modal" role="dialog" aria-modal="true" aria-label="Image preview">
+    <button id="lightboxClose" class="lightbox-close" aria-label="Close preview">&times;</button>
+    <div class="lightbox-content">
+      <img id="lightboxImg" src="" alt="">
+      <div id="lightboxCaption" class="lightbox-caption"></div>
+    </div>
+  </div>
+
+  <script>
+    // Sequence filter buttons
+    document.querySelectorAll('.seq-filter-bar button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var filter = btn.getAttribute('data-filter');
+        document.querySelectorAll('.seq-filter-bar button').forEach(function (b) {
+          b.classList.remove('is-dark');
+          b.classList.add('is-light');
+        });
+        btn.classList.remove('is-light');
+        btn.classList.add('is-dark');
+
+        document.querySelectorAll('.seq-group').forEach(function (group) {
+          if (filter === 'all' || group.getAttribute('data-seq') === filter) {
+            group.classList.remove('is-hidden-group');
+          } else {
+            group.classList.add('is-hidden-group');
+          }
+        });
+      });
+    });
+
+    // Lightbox zoom
+    var modal = document.getElementById('lightboxModal');
+    var modalImg = document.getElementById('lightboxImg');
+    var modalCap = document.getElementById('lightboxCaption');
+
+    document.querySelectorAll('.zoomable').forEach(function (img) {
+      img.addEventListener('click', function () {
+        modalImg.src = img.src;
+        modalImg.alt = img.alt;
+        modalCap.textContent = img.alt;
+        modal.classList.add('is-active');
+      });
+    });
+
+    function closeLightbox() {
+      modal.classList.remove('is-active');
+      modalImg.src = '';
+    }
+
+    document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) closeLightbox();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && modal.classList.contains('is-active')) closeLightbox();
+    });
+
+    // Copy BibTeX
+    document.getElementById('copyBibtexBtn').addEventListener('click', function () {
+      var btn = this;
+      var text = document.getElementById('bibtexCode').innerText;
+      navigator.clipboard.writeText(text).then(function () {
+        btn.textContent = 'Copied!';
+        setTimeout(function () {
+          btn.textContent = 'Copy BibTeX';
+        }, 2000);
+      });
+    });
+  </script>
+</body>
+</html>
