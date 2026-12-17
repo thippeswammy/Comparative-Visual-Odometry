@@ -907,12 +907,18 @@
       <h3 class="title is-5 mt-5 mb-3">5-Axis Trade-off Pentagon (Accuracy vs. Efficiency)</h3>
       <div class="radar-card">
         <div class="is-flex is-justify-content-space-between is-align-items-center is-flex-wrap-wrap mb-3" style="gap: 0.75rem;">
-          <p class="is-size-7 has-text-grey-dark mb-0">
-            Normalized 0&ndash;100 comparison (higher = better: lower ATE/RPE<sub>T</sub>/RPE<sub>R</sub>/RAM, higher FPS). Hover points for exact table values.
+          <p id="radarSubtitle" class="is-size-7 has-text-grey-dark mb-0">
+            <strong>Direct mode:</strong> Each metric is normalized to the highest value across methods (value / max &times; 100). Hover points for exact table values.
           </p>
-          <div class="buttons has-addons mb-0">
-            <button type="button" class="button is-small is-dark radar-ds-btn" data-dataset="kitti">KITTI Benchmark</button>
-            <button type="button" class="button is-small is-light radar-ds-btn" data-dataset="gitam">Custom GITAM Dataset</button>
+          <div class="is-flex is-flex-wrap-wrap" style="gap: 0.5rem;">
+            <div class="buttons has-addons mb-0">
+              <button type="button" class="button is-small is-dark radar-mode-btn" data-mode="direct">Direct (Normalized)</button>
+              <button type="button" class="button is-small is-light radar-mode-btn" data-mode="inverse">Inverse (Higher = Better)</button>
+            </div>
+            <div class="buttons has-addons mb-0">
+              <button type="button" class="button is-small is-dark radar-ds-btn" data-dataset="kitti">KITTI Benchmark</button>
+              <button type="button" class="button is-small is-light radar-ds-btn" data-dataset="gitam">Custom GITAM Dataset</button>
+            </div>
           </div>
         </div>
         <div class="radar-canvas-wrap">
@@ -1184,96 +1190,190 @@
       if (!canvas || typeof Chart === 'undefined') return;
 
       var labels = [
-        'Global Accuracy (1/ATE)',
-        'Local Translation (1/RPE_T)',
-        'Rotation Stability (1/RPE_R)',
+        'Global Error (ATE)',
+        'Local Translation (RPE_T)',
+        'Rotation Error (RPE_R)',
         'Speed (FPS)',
-        'Memory Efficiency (1/RAM)'
+        'Memory Usage (RAM)'
       ];
 
-      // Normalized 0-100 scores (higher = better) + exact raw labels for tooltips
+      // Direct: value / max * 100 | Inverse: min / value * 100 for errors & RAM, value / max * 100 for FPS
       var datasetsByBenchmark = {
-        kitti: [
-          {
-            label: 'ORB-SLAM (Mono)',
-            data: [100, 11, 21, 100, 8],
-            raw: ['17.10 m†', '1.59 m†', '0.14°†', '2.51 FPS', '1347.68 MB'],
-            borderColor: '#10b981',
-            backgroundColor: 'rgba(16, 185, 129, 0.16)'
-          },
-          {
-            label: 'DPVO',
-            data: [16, 100, 100, 50, 4],
-            raw: ['105.55 m', '0.18 m', '0.03°', '1.25 FPS', '2792.60 MB'],
-            borderColor: '#3b82f6',
-            backgroundColor: 'rgba(59, 130, 246, 0.16)'
-          },
-          {
-            label: 'Optical Flow VO',
-            data: [16, 62, 11, 89, 100],
-            raw: ['104.02 m', '0.29 m', '0.27°', '2.24 FPS', '113.81 MB'],
-            borderColor: '#f59e0b',
-            backgroundColor: 'rgba(245, 158, 11, 0.14)'
-          },
-          {
-            label: 'Feature-Based VO',
-            data: [16, 33, 14, 94, 90],
-            raw: ['103.86 m', '0.55 m', '0.22°', '2.36 FPS', '126.81 MB'],
-            borderColor: '#8b5cf6',
-            backgroundColor: 'rgba(139, 92, 246, 0.14)'
-          },
-          {
-            label: 'DF-VO',
-            data: [9, 17, 5, 45, 6],
-            raw: ['188.97 m', '1.06 m', '0.64°', '1.12 FPS', '1800.00 MB'],
-            borderColor: '#ef4444',
-            backgroundColor: 'rgba(239, 68, 68, 0.12)'
-          }
-        ],
-        gitam: [
-          {
-            label: 'ORB-SLAM (Mono)',
-            data: [100, 94, 71, 100, 8],
-            raw: ['7.98 m', '0.17 m', '0.78°', '3.69 FPS', '1280.00 MB'],
-            borderColor: '#10b981',
-            backgroundColor: 'rgba(16, 185, 129, 0.16)'
-          },
-          {
-            label: 'DPVO',
-            data: [21, 89, 100, 50, 4],
-            raw: ['38.60 m', '0.18 m', '0.55°', '1.84 FPS', '2653.00 MB'],
-            borderColor: '#3b82f6',
-            backgroundColor: 'rgba(59, 130, 246, 0.16)'
-          },
-          {
-            label: 'Optical Flow VO',
-            data: [12, 100, 7, 79, 100],
-            raw: ['65.77 m', '0.16 m', '8.05°', '2.91 FPS', '106.35 MB'],
-            borderColor: '#f59e0b',
-            backgroundColor: 'rgba(245, 158, 11, 0.14)'
-          },
-          {
-            label: 'Feature-Based VO',
-            data: [12, 67, 8, 99, 83],
-            raw: ['66.20 m', '0.24 m', '7.01°', '3.66 FPS', '127.90 MB'],
-            borderColor: '#8b5cf6',
-            backgroundColor: 'rgba(139, 92, 246, 0.14)'
-          },
-          {
-            label: 'DF-VO (Failed)',
-            data: [0, 0, 0, 0, 0],
-            raw: ['Failed', 'Failed', 'Failed', 'Failed', 'Failed'],
-            borderColor: '#ef4444',
-            backgroundColor: 'rgba(239, 68, 68, 0.10)'
-          }
-        ]
+        kitti: {
+          direct: [
+            {
+              label: 'ORB-SLAM (Mono)',
+              data: [9, 100, 22, 100, 48],
+              raw: ['17.10 m†', '1.59 m†', '0.14°†', '2.51 FPS', '1347.68 MB'],
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.16)'
+            },
+            {
+              label: 'DPVO',
+              data: [56, 11, 5, 50, 100],
+              raw: ['105.55 m', '0.18 m', '0.03°', '1.25 FPS', '2792.60 MB'],
+              borderColor: '#3b82f6',
+              backgroundColor: 'rgba(59, 130, 246, 0.16)'
+            },
+            {
+              label: 'Optical Flow VO',
+              data: [55, 18, 42, 89, 4],
+              raw: ['104.02 m', '0.29 m', '0.27°', '2.24 FPS', '113.81 MB'],
+              borderColor: '#f59e0b',
+              backgroundColor: 'rgba(245, 158, 11, 0.14)'
+            },
+            {
+              label: 'Feature-Based VO',
+              data: [55, 35, 34, 94, 5],
+              raw: ['103.86 m', '0.55 m', '0.22°', '2.36 FPS', '126.81 MB'],
+              borderColor: '#8b5cf6',
+              backgroundColor: 'rgba(139, 92, 246, 0.14)'
+            },
+            {
+              label: 'DF-VO',
+              data: [100, 67, 100, 45, 64],
+              raw: ['188.97 m', '1.06 m', '0.64°', '1.12 FPS', '1800.00 MB'],
+              borderColor: '#ef4444',
+              backgroundColor: 'rgba(239, 68, 68, 0.12)'
+            }
+          ],
+          inverse: [
+            {
+              label: 'ORB-SLAM (Mono)',
+              data: [100, 11, 21, 100, 8],
+              raw: ['17.10 m†', '1.59 m†', '0.14°†', '2.51 FPS', '1347.68 MB'],
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.16)'
+            },
+            {
+              label: 'DPVO',
+              data: [16, 100, 100, 50, 4],
+              raw: ['105.55 m', '0.18 m', '0.03°', '1.25 FPS', '2792.60 MB'],
+              borderColor: '#3b82f6',
+              backgroundColor: 'rgba(59, 130, 246, 0.16)'
+            },
+            {
+              label: 'Optical Flow VO',
+              data: [16, 62, 11, 89, 100],
+              raw: ['104.02 m', '0.29 m', '0.27°', '2.24 FPS', '113.81 MB'],
+              borderColor: '#f59e0b',
+              backgroundColor: 'rgba(245, 158, 11, 0.14)'
+            },
+            {
+              label: 'Feature-Based VO',
+              data: [16, 33, 14, 94, 90],
+              raw: ['103.86 m', '0.55 m', '0.22°', '2.36 FPS', '126.81 MB'],
+              borderColor: '#8b5cf6',
+              backgroundColor: 'rgba(139, 92, 246, 0.14)'
+            },
+            {
+              label: 'DF-VO',
+              data: [9, 17, 5, 45, 6],
+              raw: ['188.97 m', '1.06 m', '0.64°', '1.12 FPS', '1800.00 MB'],
+              borderColor: '#ef4444',
+              backgroundColor: 'rgba(239, 68, 68, 0.12)'
+            }
+          ]
+        },
+        gitam: {
+          direct: [
+            {
+              label: 'ORB-SLAM (Mono)',
+              data: [12, 71, 10, 100, 48],
+              raw: ['7.98 m', '0.17 m', '0.78°', '3.69 FPS', '1280.00 MB'],
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.16)'
+            },
+            {
+              label: 'DPVO',
+              data: [58, 75, 7, 50, 100],
+              raw: ['38.60 m', '0.18 m', '0.55°', '1.84 FPS', '2653.00 MB'],
+              borderColor: '#3b82f6',
+              backgroundColor: 'rgba(59, 130, 246, 0.16)'
+            },
+            {
+              label: 'Optical Flow VO',
+              data: [99, 67, 100, 79, 4],
+              raw: ['65.77 m', '0.16 m', '8.05°', '2.91 FPS', '106.35 MB'],
+              borderColor: '#f59e0b',
+              backgroundColor: 'rgba(245, 158, 11, 0.14)'
+            },
+            {
+              label: 'Feature-Based VO',
+              data: [100, 100, 87, 99, 5],
+              raw: ['66.20 m', '0.24 m', '7.01°', '3.66 FPS', '127.90 MB'],
+              borderColor: '#8b5cf6',
+              backgroundColor: 'rgba(139, 92, 246, 0.14)'
+            },
+            {
+              label: 'DF-VO (Failed)',
+              data: [0, 0, 0, 0, 0],
+              raw: ['Failed', 'Failed', 'Failed', 'Failed', 'Failed'],
+              borderColor: '#ef4444',
+              backgroundColor: 'rgba(239, 68, 68, 0.10)'
+            }
+          ],
+          inverse: [
+            {
+              label: 'ORB-SLAM (Mono)',
+              data: [100, 94, 71, 100, 8],
+              raw: ['7.98 m', '0.17 m', '0.78°', '3.69 FPS', '1280.00 MB'],
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.16)'
+            },
+            {
+              label: 'DPVO',
+              data: [21, 89, 100, 50, 4],
+              raw: ['38.60 m', '0.18 m', '0.55°', '1.84 FPS', '2653.00 MB'],
+              borderColor: '#3b82f6',
+              backgroundColor: 'rgba(59, 130, 246, 0.16)'
+            },
+            {
+              label: 'Optical Flow VO',
+              data: [12, 100, 7, 79, 100],
+              raw: ['65.77 m', '0.16 m', '8.05°', '2.91 FPS', '106.35 MB'],
+              borderColor: '#f59e0b',
+              backgroundColor: 'rgba(245, 158, 11, 0.14)'
+            },
+            {
+              label: 'Feature-Based VO',
+              data: [12, 67, 8, 99, 83],
+              raw: ['66.20 m', '0.24 m', '7.01°', '3.66 FPS', '127.90 MB'],
+              borderColor: '#8b5cf6',
+              backgroundColor: 'rgba(139, 92, 246, 0.14)'
+            },
+            {
+              label: 'DF-VO (Failed)',
+              data: [0, 0, 0, 0, 0],
+              raw: ['Failed', 'Failed', 'Failed', 'Failed', 'Failed'],
+              borderColor: '#ef4444',
+              backgroundColor: 'rgba(239, 68, 68, 0.10)'
+            }
+          ]
+        }
       };
+
+      var currentDs = 'kitti';
+      var currentMode = 'direct';
+      var subtitleEl = document.getElementById('radarSubtitle');
+
+      function updateRadarChart() {
+        radarChart.data.datasets = datasetsByBenchmark[currentDs][currentMode].map(function (d) {
+          return Object.assign({ borderWidth: 2, pointRadius: 3 }, d);
+        });
+        radarChart.update();
+        if (subtitleEl) {
+          subtitleEl.innerHTML = currentMode === 'direct'
+            ? '<strong>Direct mode:</strong> Each metric is normalized to the highest value across methods (value / max &times; 100). Hover points for exact table values.'
+            : '<strong>Inverse mode:</strong> Lower errors &amp; RAM map to higher scores (min / value &times; 100; FPS uses value / max &times; 100). Hover points for exact table values.';
+        }
+      }
 
       var radarChart = new Chart(canvas, {
         type: 'radar',
         data: {
           labels: labels,
-          datasets: datasetsByBenchmark.kitti.map(function (d) {
+          datasets: datasetsByBenchmark.kitti.direct.map(function (d) {
             return Object.assign({ borderWidth: 2, pointRadius: 3 }, d);
           })
         },
@@ -1296,7 +1396,7 @@
               callbacks: {
                 label: function (ctx) {
                   var rawVal = ctx.dataset.raw ? ctx.dataset.raw[ctx.dataIndex] : ctx.formattedValue;
-                  return ctx.dataset.label + ': ' + rawVal + ' (score ' + ctx.formattedValue + '/100)';
+                  return ctx.dataset.label + ': ' + rawVal + ' (' + ctx.formattedValue + '/100)';
                 }
               }
             }
@@ -1306,18 +1406,27 @@
 
       document.querySelectorAll('.radar-ds-btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
-          var dsKey = btn.getAttribute('data-dataset');
+          currentDs = btn.getAttribute('data-dataset');
           document.querySelectorAll('.radar-ds-btn').forEach(function (b) {
             b.classList.remove('is-dark');
             b.classList.add('is-light');
           });
           btn.classList.remove('is-light');
           btn.classList.add('is-dark');
+          updateRadarChart();
+        });
+      });
 
-          radarChart.data.datasets = datasetsByBenchmark[dsKey].map(function (d) {
-            return Object.assign({ borderWidth: 2, pointRadius: 3 }, d);
+      document.querySelectorAll('.radar-mode-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          currentMode = btn.getAttribute('data-mode');
+          document.querySelectorAll('.radar-mode-btn').forEach(function (b) {
+            b.classList.remove('is-dark');
+            b.classList.add('is-light');
           });
-          radarChart.update();
+          btn.classList.remove('is-light');
+          btn.classList.add('is-dark');
+          updateRadarChart();
         });
       });
     })();
