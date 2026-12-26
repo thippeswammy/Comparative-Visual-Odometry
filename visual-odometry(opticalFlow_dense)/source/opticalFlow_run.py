@@ -2,6 +2,7 @@ import argparse
 import json
 import os
 import subprocess
+import sys
 import time
 from pprint import pprint
 
@@ -86,7 +87,7 @@ if __name__ == "__main__":
     if os.path.exists(stop_file):
         os.remove(stop_file)
 
-    monitor_cmd = ["python", r"../../utils/monitor.py", "--pid",
+    monitor_cmd = [sys.executable, r"../../utils/monitor.py", "--pid",
                    str(PID), "--output_file", output_file, "--stop_file", stop_file]
     monitor_process = subprocess.Popen(monitor_cmd)
     print(f"Started monitoring process with PID {monitor_process.pid}")

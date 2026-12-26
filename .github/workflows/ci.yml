@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff==0.6.9
+      # The F821 ignores cover undefined names already present in these three files.
+      - run: >
+          ruff check --select E9,F63,F7,F82
+          --extend-per-file-ignores "**/kitti_reader.py:F821,**/pose_evaluation_utils.py:F821,**/vo_1.py:F821"
+          .
