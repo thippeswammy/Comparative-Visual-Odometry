@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+title: "Vision-Based Odometry: Comparative Analysis on Standard and Custom Datasets for Resource-Limited Vehicle Platforms"
+message: "If you use this benchmark or codebase in your research, please cite our IEEE DISCOVER 2026 paper."
+type: software
+authors:
+  - given-names: N Sai Pranay
+    family-names: Kumar
+  - given-names: Thippeswamy
+    family-names: K S
+    affiliation: "GITAM (Deemed to be University), Bengaluru"
+  - given-names: Prithvi Sekhar
+    family-names: Pagala
+    affiliation: "GITAM (Deemed to be University), Bengaluru"
+repository-code: "https://github.com/thippeswammy/Comparative-Visual-Odometry"
+url: "https://thippeswammy.github.io/Comparative-Visual-Odometry/"
+preferred-citation:
+  type: conference-paper
+  title: "Vision-Based Odometry: Comparative Analysis on Standard and Custom Datasets for Resource-Limited Vehicle Platforms"
+  authors:
+    - given-names: N Sai Pranay
+      family-names: Kumar
+    - given-names: Thippeswamy
+      family-names: K S
+    - given-names: Prithvi Sekhar
+      family-names: Pagala
+  collection-title: "2026 IEEE DISCOVER"
+  year: 2026
+  url: "https://ieeexplore.ieee.org/abstract/document/11766505/"
