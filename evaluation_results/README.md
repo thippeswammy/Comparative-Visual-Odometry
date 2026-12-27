@@ -58,9 +58,11 @@ Contains execution timing and asynchronous resource utilization summaries record
 
 You can recompute full metrics or regenerate plots from any saved pose directory using `kitti-odom-eval`:
 
+`eval_odom.py` opens `<seq>.txt` (e.g., `09.txt`) and writes `result.txt`, `errors/` and plots into the result folder. Copy the run you want to a scratch folder under that name first, so the archived files are not overwritten:
+
 ```bash
 cd kitti-odom-eval
-python3 eval_odom.py \
-  --result ../evaluation_results/results/evaluation_snapshot_2025-06-26_to_2025-09-21/eval_matrix/DPVO \
-  --align 7dof
+mkdir -p result/dpvo_09
+cp ../evaluation_results/results/evaluation_snapshot_2025-06-26_to_2025-09-21/eval_matrix/DPVO/09_1.txt result/dpvo_09/09.txt
+python3 eval_odom.py --result result/dpvo_09/ --align 7dof --seqs 9
 ```

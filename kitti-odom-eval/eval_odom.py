@@ -15,7 +15,7 @@ parser.add_argument('--seqs',
                     nargs="+",
                     type=int,
                     help="sequences to be evaluated",
-                    default=9)
+                    default=[9])
 args = parser.parse_args()
 
 eval_tool = KittiEvalOdom()
@@ -29,7 +29,7 @@ eval_tool.eval(
     gt_dir,
     result_dir,
     alignment=args.align,
-    seqs=[args.seqs],
+    seqs=args.seqs,
 )
 # else:
 #     print("Double check the path!")

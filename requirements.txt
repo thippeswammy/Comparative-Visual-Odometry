@@ -1,0 +1,23 @@
+colorama==0.4.6
+tqdm==4.67.1
+folium
+googlemaps
+h5py
+matplotlib
+numpy
+opencv-python
+openrouteservice
+pandas
+pillow
+plotly
+polyline
+psutil
+pynvml
+pyproj
+rosbags
+scipy
+shapely
+tabulate
+torch
+torchvision
+# Optional, GPU only: install the cupy wheel that matches your CUDA version.
